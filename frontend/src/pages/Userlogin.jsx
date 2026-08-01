@@ -1,29 +1,29 @@
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
-import axios from 'axios'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useUser } from '../context/UserContext'
 
 const Userlogin = () => {
     const navigate = useNavigate()
+    const { login } = useUser()
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
-    const [error, setError] = useState('')
+    const [errors, setErrors] = useState([])
     const [loading, setLoading] = useState(false)
 
     const submitHandler = async (e) => {
         e.preventDefault()
-        setError('')
+        setErrors([])
         setLoading(true)
         try {
-            const res = await axios.post('/api/auth/login', { email, password })
-            if(res.data.success){
-                setEmail('')
-                setPassword('')
-                console.log(res.data)
-                localStorage.setItem('token', res.data.data.token)
-            }   
+            await login(email, password)
+            navigate('/home')
         } catch (err) {
-            setError(err.response?.data?.message || 'Something went wrong. Please try again.')
+            const data = err.response?.data
+            if (data?.errors?.length) {
+                setErrors(data.errors)
+            } else {
+                setErrors([data?.message || 'Something went wrong. Please try again.'])
+            }
         } finally {
             setLoading(false)
         }
@@ -59,9 +59,11 @@ const Userlogin = () => {
                         placeholder='password'
                     />
 
-                    {error && (
+                    {errors.length > 0 && (
                         <div className='mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm'>
-                            {error}
+                            {errors.map((err, i) => (
+                                <p key={i}>{err}</p>
+                            ))}
                         </div>
                     )}
 

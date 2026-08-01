@@ -1,9 +1,10 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { useCaptain } from '../context/CaptainContext'
 
 const Captainsignup = () => {
     const navigate = useNavigate()
+    const { signup } = useCaptain()
     const [firstname, setFirstname] = useState('')
     const [lastname, setLastname] = useState('')
     const [email, setEmail] = useState('')
@@ -12,15 +13,15 @@ const Captainsignup = () => {
     const [vehiclePlate, setVehiclePlate] = useState('')
     const [vehicleCapacity, setVehicleCapacity] = useState('')
     const [vehicleType, setVehicleType] = useState('')
-    const [error, setError] = useState('')
+    const [errors, setErrors] = useState([])
     const [loading, setLoading] = useState(false)
 
     const submitHandler = async (e) => {
         e.preventDefault()
-        setError('')
+        setErrors([])
         setLoading(true)
         try {
-            const res = await axios.post('/api/captain/register', {
+            await signup({
                 name: { firstname, lastname },
                 email,
                 password,
@@ -31,12 +32,14 @@ const Captainsignup = () => {
                     vehicleType
                 }
             })
-            if (res.data.success) {
-                localStorage.setItem('token', res.data.data.token)
-                navigate('/captain-login')
-            }
+            navigate('/captain-home')
         } catch (err) {
-            setError(err.response?.data?.message || 'Something went wrong. Please try again.')
+            const data = err.response?.data
+            if (data?.errors?.length) {
+                setErrors(data.errors)
+            } else {
+                setErrors([data?.message || 'Something went wrong. Please try again.'])
+            }
         } finally {
             setLoading(false)
         }
@@ -135,9 +138,11 @@ const Captainsignup = () => {
                         </select>
                     </div>
 
-                    {error && (
+                    {errors.length > 0 && (
                         <div className='mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm'>
-                            {error}
+                            {errors.map((err, i) => (
+                                <p key={i}>{err}</p>
+                            ))}
                         </div>
                     )}
 
