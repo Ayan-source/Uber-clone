@@ -1,6 +1,8 @@
 import { User } from "../models/user.model.js";
 import { Captain } from "../models/captain.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import { isBlacklistedToken as isBlacklistedUserToken } from "../services/user.service.js";
+import { isBlacklistedToken as isBlacklistedCaptainToken } from "../services/captain.service.js";
 import jwt from "jsonwebtoken";
 
 export const authUser = async (req, res, next) => {
@@ -8,6 +10,11 @@ export const authUser = async (req, res, next) => {
 
     if (!token) {
         throw new ApiError(401, "Unauthorized - No token provided");
+    }
+
+    const blacklisted = await isBlacklistedUserToken(token);
+    if (blacklisted) {
+        throw new ApiError(401, "Unauthorized - Token is blacklisted");
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -27,6 +34,11 @@ export const authCaptain = async (req, res, next) => {
 
     if (!token) {
         throw new ApiError(401, "Unauthorized - No token provided");
+    }
+
+    const blacklisted = await isBlacklistedCaptainToken(token);
+    if (blacklisted) {
+        throw new ApiError(401, "Unauthorized - Token is blacklisted");
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);

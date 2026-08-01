@@ -1,4 +1,5 @@
 import { Captain } from "../models/captain.model.js";
+import { BlacklistToken } from "../models/blacklistToken.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import jwt from "jsonwebtoken";
 
@@ -68,6 +69,16 @@ const updateCaptainLocation = async (id, ltd, lng) => {
     return captain;
 };
 
+const blacklistToken = async (token) => {
+    const decoded = jwt.decode(token);
+    const expiresAt = new Date(decoded.exp * 1000);
+    await BlacklistToken.create({ token, expiresAt });
+};
+
+const isBlacklistedToken = async (token) => {
+    return await BlacklistToken.findOne({ token });
+};
+
 export {
     generateToken,
     createCaptain,
@@ -75,5 +86,7 @@ export {
     findCaptainById,
     authenticateCaptain,
     updateCaptainStatus,
-    updateCaptainLocation
+    updateCaptainLocation,
+    blacklistToken,
+    isBlacklistedToken
 };

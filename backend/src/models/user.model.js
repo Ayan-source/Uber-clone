@@ -29,7 +29,8 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: [true, "Password is required"],
         trim: true,
-        minlength: [6, "Password must be at least 6 characters long"]
+        minlength: [6, "Password must be at least 6 characters long"],
+        select: false
     },
     socketId: {
         type: String,

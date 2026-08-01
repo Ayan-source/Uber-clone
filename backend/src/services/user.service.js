@@ -1,4 +1,5 @@
 import { User } from "../models/user.model.js";
+import { BlacklistToken } from "../models/blacklistToken.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import jwt from "jsonwebtoken";
 
@@ -34,7 +35,7 @@ const findUserById = async (id) => {
 };
 
 const authenticateUser = async (email, password) => {
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).select("+password");
     if (!user) {
         throw new ApiError(404, "User not found");
     }
@@ -47,10 +48,22 @@ const authenticateUser = async (email, password) => {
     return user;
 };
 
+const blacklistToken = async (token) => {
+    const decoded = jwt.decode(token);
+    const expiresAt = new Date(decoded.exp * 1000);
+    await BlacklistToken.create({ token, expiresAt });
+};
+
+const isBlacklistedToken = async (token) => {
+    return await BlacklistToken.findOne({ token });
+};
+
 export {
     generateToken,
     createUser,
     findUserByEmail,
     findUserById,
-    authenticateUser
+    authenticateUser,
+    blacklistToken,
+    isBlacklistedToken
 };
